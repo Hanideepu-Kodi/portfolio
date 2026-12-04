@@ -1,5 +1,5 @@
-import { useEffect, useRef, type ReactNode } from "react";
-import { motion, motionValue, useReducedMotion, useTransform, type MotionValue } from "framer-motion";
+import { useRef, type ReactNode } from "react";
+import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { InView } from "./InView";
 
 const CARD_JITTER = [
@@ -9,8 +9,6 @@ const CARD_JITTER = [
   { rotate: 2.8, y: -6 },
   { rotate: -2, y: 10 },
 ];
-
-const WHEEL_DISTANCE = 2000;
 
 function JitterCard({
   progress,
@@ -57,34 +55,66 @@ function FadeBlock({
   return <motion.div style={{ opacity, y }}>{children}</motion.div>;
 }
 
-function usePinnedProgress(containerRef: React.RefObject<HTMLDivElement | null>, disabled: boolean) {
-  const progress = useRef(motionValue(0)).current;
+function PlainStack({
+  header,
+  cards,
+  footer,
+  cardsClassName,
+}: {
+  header?: ReactNode;
+  cards: ReactNode[];
+  footer: ReactNode;
+  cardsClassName?: string;
+}) {
+  return (
+    <>
+      {header}
+      <div className={cardsClassName}>
+        {cards.map((card, i) => (
+          <InView key={i} delay={i * 0.08}>
+            {card}
+          </InView>
+        ))}
+      </div>
+      <InView delay={0.2}>{footer}</InView>
+    </>
+  );
+}
 
-  useEffect(() => {
-    if (disabled) return;
+function StickySequence({
+  header,
+  cards,
+  footer,
+  cardsClassName,
+  cardsPhase,
+}: {
+  header?: ReactNode;
+  cards: ReactNode[];
+  footer: ReactNode;
+  cardsClassName?: string;
+  cardsPhase: number;
+}) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: wrapperRef, offset: ["start start", "end end"] });
+  const extensionVh = 50 + cards.length * 10;
 
-    function onWheel(e: WheelEvent) {
-      const el = containerRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const fullyCovers = rect.top <= 1 && rect.bottom >= window.innerHeight - 1;
-      if (!fullyCovers) return;
-
-      const p = progress.get();
-      if (e.deltaY > 0 && p < 1) {
-        e.preventDefault();
-        progress.set(Math.min(1, p + e.deltaY / WHEEL_DISTANCE));
-      } else if (e.deltaY < 0 && p > 0) {
-        e.preventDefault();
-        progress.set(Math.max(0, p + e.deltaY / WHEEL_DISTANCE));
-      }
-    }
-
-    window.addEventListener("wheel", onWheel, { passive: false });
-    return () => window.removeEventListener("wheel", onWheel);
-  }, [containerRef, disabled, progress]);
-
-  return progress;
+  return (
+    <div ref={wrapperRef} style={{ height: `${100 + extensionVh}vh` }} className="relative">
+      <div className="sticky top-0 flex h-screen flex-col justify-center">
+        {header}
+        <div className={cardsClassName}>
+          {cards.map((card, i) => (
+            <JitterCard key={i} progress={scrollYProgress} index={i} total={cards.length} cardsPhase={cardsPhase}>
+              {card}
+            </JitterCard>
+          ))}
+        </div>
+        <FadeBlock progress={scrollYProgress} start={cardsPhase} end={1}>
+          {footer}
+        </FadeBlock>
+      </div>
+    </div>
+  );
 }
 
 export function PinnedReveal({
@@ -103,21 +133,11 @@ export function PinnedReveal({
   className?: string;
 }) {
   const reduceMotion = useReducedMotion();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const progress = usePinnedProgress(containerRef, !!reduceMotion);
 
   if (reduceMotion) {
     return (
       <div className={className}>
-        {header}
-        <div className={cardsClassName}>
-          {cards.map((card, i) => (
-            <InView key={i} delay={i * 0.08}>
-              {card}
-            </InView>
-          ))}
-        </div>
-        <InView delay={0.2}>{footer}</InView>
+        <PlainStack header={header} cards={cards} footer={footer} cardsClassName={cardsClassName} />
       </div>
     );
   }
@@ -125,32 +145,10 @@ export function PinnedReveal({
   return (
     <>
       <div className={`lg:hidden ${className ?? ""}`}>
-        {header}
-        <div className={cardsClassName}>
-          {cards.map((card, i) => (
-            <InView key={i} delay={i * 0.08}>
-              {card}
-            </InView>
-          ))}
-        </div>
-        <InView delay={0.2}>{footer}</InView>
+        <PlainStack header={header} cards={cards} footer={footer} cardsClassName={cardsClassName} />
       </div>
-
-      <div
-        ref={containerRef}
-        className={`hidden min-h-screen lg:flex lg:flex-col lg:justify-center ${className ?? ""}`}
-      >
-        {header}
-        <div className={cardsClassName}>
-          {cards.map((card, i) => (
-            <JitterCard key={i} progress={progress} index={i} total={cards.length} cardsPhase={cardsPhase}>
-              {card}
-            </JitterCard>
-          ))}
-        </div>
-        <FadeBlock progress={progress} start={cardsPhase} end={1}>
-          {footer}
-        </FadeBlock>
+      <div className={`hidden lg:block ${className ?? ""}`}>
+        <StickySequence header={header} cards={cards} footer={footer} cardsClassName={cardsClassName} cardsPhase={cardsPhase} />
       </div>
     </>
   );
