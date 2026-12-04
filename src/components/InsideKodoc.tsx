@@ -2,8 +2,7 @@ import { Link } from "react-router-dom";
 import { pipelineStages } from "../data/content";
 import { InView } from "./InView";
 import { ScallopDivider } from "./ScallopDivider";
-
-const offsets = ["sm:translate-y-0", "sm:translate-y-10", "sm:translate-y-4", "sm:translate-y-14"];
+import { ScrollStack } from "./ScrollStack";
 
 export function InsideKodoc() {
   return (
@@ -15,17 +14,20 @@ export function InsideKodoc() {
         </p>
       </InView>
 
-      <div className="mt-16 grid gap-5 sm:grid-cols-4">
-        {pipelineStages.map((stage, i) => (
-          <InView key={stage.label} delay={i * 0.08} className={offsets[i]}>
-            <div className="rounded-2xl bg-terracotta p-6 text-white">
+      <div className="mt-16">
+        <ScrollStack
+          className="grid gap-5 sm:grid-cols-4"
+          stepUp={20}
+          vhPerItem={32}
+          items={pipelineStages.map((stage, i) => (
+            <div key={stage.label} className="rounded-2xl bg-terracotta p-6 text-white">
               <span className="mono text-xs text-white/70">{String(i + 1).padStart(2, "0")}</span>
               <ScallopDivider className="mt-3 h-2 w-full text-white/40" />
               <h3 className="mt-4 text-xl font-semibold">{stage.label}</h3>
               <p className="mt-2 text-sm text-white/80">{stage.detail}</p>
             </div>
-          </InView>
-        ))}
+          ))}
+        />
       </div>
 
       <InView delay={0.2}>
