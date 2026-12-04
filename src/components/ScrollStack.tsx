@@ -16,7 +16,7 @@ function StackItem({
   children: ReactNode;
 }) {
   const start = index / total;
-  const end = (index + 0.6) / total;
+  const end = (index + 0.75) / total;
   const opacity = useTransform(progress, [start, end], [0, 1]);
   const y = useTransform(progress, [start, end], [48, -(index * stepUp)]);
 
@@ -27,35 +27,22 @@ function StackItem({
   );
 }
 
-export function ScrollStack({
+function StickyStack({
   items,
-  stepUp = 18,
+  stepUp,
   className,
-  vhPerItem = 38,
+  vhPerItem,
 }: {
   items: ReactNode[];
-  stepUp?: number;
+  stepUp: number;
   className?: string;
-  vhPerItem?: number;
+  vhPerItem: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.8", "end 0.45"] });
-
-  if (reduceMotion) {
-    return (
-      <div className={className}>
-        {items.map((item, i) => (
-          <InView key={i} delay={i * 0.08}>
-            {item}
-          </InView>
-        ))}
-      </div>
-    );
-  }
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
 
   return (
-    <div ref={ref} style={{ minHeight: `${100 + items.length * vhPerItem}vh` }} className="relative">
+    <div ref={ref} style={{ height: `${100 + items.length * vhPerItem}vh` }} className="relative">
       <div className={`sticky top-28 ${className ?? ""}`}>
         {items.map((item, i) => (
           <StackItem key={i} index={i} total={items.length} progress={scrollYProgress} stepUp={stepUp}>
@@ -64,5 +51,46 @@ export function ScrollStack({
         ))}
       </div>
     </div>
+  );
+}
+
+function PlainStack({ items, className }: { items: ReactNode[]; className?: string }) {
+  return (
+    <div className={className}>
+      {items.map((item, i) => (
+        <InView key={i} delay={i * 0.08}>
+          {item}
+        </InView>
+      ))}
+    </div>
+  );
+}
+
+export function ScrollStack({
+  items,
+  stepUp = 18,
+  className,
+  vhPerItem = 20,
+}: {
+  items: ReactNode[];
+  stepUp?: number;
+  className?: string;
+  vhPerItem?: number;
+}) {
+  const reduceMotion = useReducedMotion();
+
+  if (reduceMotion) {
+    return <PlainStack items={items} className={className} />;
+  }
+
+  return (
+    <>
+      <div className="lg:hidden">
+        <PlainStack items={items} className={className} />
+      </div>
+      <div className="hidden lg:block">
+        <StickyStack items={items} stepUp={stepUp} className={className} vhPerItem={vhPerItem} />
+      </div>
+    </>
   );
 }

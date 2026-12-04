@@ -22,7 +22,6 @@ export function ProductionExperience() {
           <ScrollStack
             className="grid gap-5 sm:grid-cols-3"
             stepUp={22}
-            vhPerItem={30}
             items={salesDrStats.map((stat) => (
               <div key={stat.label} className="rounded-2xl bg-terracotta p-6">
                 <div className="text-3xl font-bold sm:text-4xl">{stat.value}</div>

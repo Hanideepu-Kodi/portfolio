@@ -18,7 +18,6 @@ export function InsideKodoc() {
         <ScrollStack
           className="grid gap-5 sm:grid-cols-4"
           stepUp={20}
-          vhPerItem={32}
           items={pipelineStages.map((stage, i) => (
             <div key={stage.label} className="rounded-2xl bg-terracotta p-6 text-white">
               <span className="mono text-xs text-white/70">{String(i + 1).padStart(2, "0")}</span>
