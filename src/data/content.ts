@@ -190,6 +190,6 @@ export const education = {
   school: "Monash University Malaysia",
   location: "Bandar Sunway, Selangor, Malaysia",
   degree: "Bachelor of Software Engineering (Honours)",
-  dates: "2022 – Nov 2026 (pending graduation)",
+  dates: "2022 – Nov 2026",
   detail: "CGPA 3.58 / 4.0 — Data Structures & Algorithms, OOD, Databases, Computer Networks, Data Science.",
 };
