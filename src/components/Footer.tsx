@@ -1,51 +1,105 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { animate, motion, motionValue } from "framer-motion";
 import { profile } from "../data/content";
 import { InView } from "./InView";
 
 const ringText = "SAY HELLO • SAY HELLO • SAY HELLO • SAY HELLO • ";
-const MAGNET_RADIUS = 130;
-const MAX_OFFSET = 14;
-const SPRING = { type: "spring", stiffness: 260, damping: 22 } as const;
+const WAKE_RADIUS = 140;
+const IDLE_DELAY = 700;
+const CHASE_SPRING = { type: "spring", stiffness: 220, damping: 24 } as const;
 
-export function Footer() {
+function FlyingArrowBadge() {
   const badgeRef = useRef<HTMLAnchorElement>(null);
-  const arrowX = useRef(motionValue(0)).current;
-  const arrowY = useRef(motionValue(0)).current;
-  const arrowScale = useRef(motionValue(0.55)).current;
-  const arrowOpacity = useRef(motionValue(0.45)).current;
+  const awake = useRef(false);
+  const idleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  function handlePointerMove(e: React.PointerEvent<HTMLElement>) {
-    const el = badgeRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const dx = e.clientX - cx;
-    const dy = e.clientY - cy;
-    const dist = Math.hypot(dx, dy);
-    const proximity = Math.max(0, 1 - dist / MAGNET_RADIUS);
-    const angle = Math.atan2(dy, dx);
+  const chaseX = useRef(motionValue(0)).current;
+  const chaseY = useRef(motionValue(0)).current;
+  const chaseOpacity = useRef(motionValue(0)).current;
+  const restOpacity = useRef(motionValue(1)).current;
 
-    animate(arrowX, Math.cos(angle) * MAX_OFFSET * proximity, SPRING);
-    animate(arrowY, Math.sin(angle) * MAX_OFFSET * proximity, SPRING);
-    animate(arrowScale, 0.55 + 0.45 * proximity, SPRING);
-    animate(arrowOpacity, 0.45 + 0.55 * proximity, SPRING);
-  }
+  useEffect(() => {
+    function wake(x: number, y: number) {
+      awake.current = true;
+      chaseX.set(x);
+      chaseY.set(y);
+      animate(chaseOpacity, 1, { duration: 0.2 });
+      animate(restOpacity, 0, { duration: 0.2 });
+    }
 
-  function handlePointerLeave() {
-    animate(arrowX, 0, SPRING);
-    animate(arrowY, 0, SPRING);
-    animate(arrowScale, 0.55, SPRING);
-    animate(arrowOpacity, 0.45, SPRING);
-  }
+    function park() {
+      awake.current = false;
+      animate(chaseOpacity, 0, { duration: 0.35 });
+      animate(restOpacity, 1, { duration: 0.35 });
+    }
+
+    function scheduleIdle() {
+      if (idleTimer.current) clearTimeout(idleTimer.current);
+      idleTimer.current = setTimeout(park, IDLE_DELAY);
+    }
+
+    function onMove(e: PointerEvent) {
+      const el = badgeRef.current;
+      if (!el) return;
+
+      if (!awake.current) {
+        const rect = el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+        if (dist > WAKE_RADIUS) return;
+        wake(e.clientX, e.clientY);
+      }
+
+      animate(chaseX, e.clientX, CHASE_SPRING);
+      animate(chaseY, e.clientY, CHASE_SPRING);
+      scheduleIdle();
+    }
+
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      if (idleTimer.current) clearTimeout(idleTimer.current);
+    };
+  }, [chaseOpacity, chaseX, chaseY, restOpacity]);
 
   return (
-    <footer
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      className="relative overflow-hidden bg-charcoal pt-16 text-white"
-    >
+    <>
+      <a
+        ref={badgeRef}
+        href={`mailto:${profile.email}`}
+        aria-label={`Email ${profile.email}`}
+        className="relative flex h-32 w-32 shrink-0 items-center justify-center"
+      >
+        <svg viewBox="0 0 160 160" className="ring-spin absolute inset-0 h-full w-full">
+          <defs>
+            <path id="ring-badge-path" d="M 80,80 m -62,0 a 62,62 0 1,1 124,0 a 62,62 0 1,1 -124,0" />
+          </defs>
+          <text className="mono" fill="var(--color-terracotta)" fontSize="10.5" letterSpacing="2">
+            <textPath href="#ring-badge-path">{ringText}</textPath>
+          </text>
+        </svg>
+        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-terracotta text-canvas">
+          <motion.span style={{ opacity: restOpacity }} className="inline-block -rotate-45 text-xl">
+            ➤
+          </motion.span>
+        </span>
+      </a>
+
+      <motion.span
+        aria-hidden="true"
+        style={{ left: 0, top: 0, x: chaseX, y: chaseY, opacity: chaseOpacity }}
+        className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 -rotate-45 text-2xl text-terracotta"
+      >
+        ➤
+      </motion.span>
+    </>
+  );
+}
+
+export function Footer() {
+  return (
+    <footer className="relative overflow-hidden bg-charcoal pt-16 text-white">
       <p
         aria-hidden="true"
         className="pointer-events-none select-none text-center text-[22vw] font-bold leading-none tracking-tighter text-terracotta/90 sm:text-[18vw]"
@@ -63,29 +117,7 @@ export function Footer() {
         </InView>
 
         <InView delay={0.15} className="mt-10 flex justify-center">
-          <a
-            ref={badgeRef}
-            href={`mailto:${profile.email}`}
-            aria-label={`Email ${profile.email}`}
-            className="relative flex h-32 w-32 shrink-0 items-center justify-center"
-          >
-            <svg viewBox="0 0 160 160" className="ring-spin absolute inset-0 h-full w-full">
-              <defs>
-                <path id="ring-badge-path" d="M 80,80 m -62,0 a 62,62 0 1,1 124,0 a 62,62 0 1,1 -124,0" />
-              </defs>
-              <text className="mono" fill="var(--color-terracotta)" fontSize="10.5" letterSpacing="2">
-                <textPath href="#ring-badge-path">{ringText}</textPath>
-              </text>
-            </svg>
-            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-terracotta text-canvas">
-              <motion.span
-                style={{ x: arrowX, y: arrowY, scale: arrowScale, opacity: arrowOpacity }}
-                className="inline-block text-xl"
-              >
-                ➤
-              </motion.span>
-            </span>
-          </a>
+          <FlyingArrowBadge />
         </InView>
 
         <InView delay={0.25} className="mt-8">
