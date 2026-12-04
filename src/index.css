@@ -71,11 +71,6 @@
   to { transform: rotate(360deg); }
 }
 
-@keyframes plane-float {
-  0%, 100% { transform: translate(-2%, 3%) rotate(2deg); }
-  50% { transform: translate(2%, -3%) rotate(-2deg); }
-}
-
 .blob {
   position: absolute;
   border-radius: 9999px;
@@ -95,18 +90,6 @@
 
 .ring-spin {
   animation: ring-spin 22s linear infinite;
-}
-
-.plane-float {
-  animation: plane-float 3.2s ease-in-out infinite;
-  transition: transform 0.6s cubic-bezier(0.55, 0, 0.75, 0.2), opacity 0.6s cubic-bezier(0.55, 0, 0.75, 0.2);
-}
-
-.plane-wrap:hover .plane-float,
-.plane-wrap:focus-visible .plane-float {
-  animation-play-state: paused;
-  transform: translate(190%, -190%) rotate(-14deg) scale(0.55);
-  opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
