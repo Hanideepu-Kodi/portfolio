@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { animate, motion, motionValue } from "framer-motion";
 import { profile } from "../data/content";
 import { InView } from "./InView";
@@ -6,7 +7,7 @@ import { InView } from "./InView";
 const ringText = "SAY HELLO • SAY HELLO • SAY HELLO • SAY HELLO • ";
 const WAKE_RADIUS = 140;
 const IDLE_DELAY = 700;
-const CHASE_SPRING = { type: "spring", stiffness: 220, damping: 24 } as const;
+const CHASE_SPRING = { type: "spring", stiffness: 520, damping: 32, mass: 0.6 } as const;
 
 function FlyingArrowBadge() {
   const badgeRef = useRef<HTMLAnchorElement>(null);
@@ -86,13 +87,18 @@ function FlyingArrowBadge() {
         </span>
       </a>
 
-      <motion.span
-        aria-hidden="true"
-        style={{ left: 0, top: 0, x: chaseX, y: chaseY, opacity: chaseOpacity }}
-        className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 -rotate-45 text-2xl text-terracotta"
-      >
-        ➤
-      </motion.span>
+      {createPortal(
+        <motion.span
+          aria-hidden="true"
+          style={{ left: 0, top: 0, x: chaseX, y: chaseY, opacity: chaseOpacity }}
+          className="pointer-events-none fixed z-50"
+        >
+          <span className="block -translate-x-1/2 -translate-y-1/2 -rotate-45 text-2xl text-terracotta">
+            ➤
+          </span>
+        </motion.span>,
+        document.body,
+      )}
     </>
   );
 }
