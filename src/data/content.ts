@@ -48,11 +48,11 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "salesdoc",
-    title: "SalesDoc",
+    title: "Salesdoc",
     kicker: "Sales Operations Platform",
     outcome: "Sole engineer on a production platform used daily by 5 internal staff and 20 external telemarketers.",
     tech: ["Next.js", "Node.js", "Supabase", "n8n", "Alibaba Cloud", "Cloudflare", "GCP"],
-    timeframe: "Software Engineer Intern · Nov 2025 – Present",
+    timeframe: "Aug 2025 – Present · Full-Stack Engineer Intern → Junior Software Engineer Intern → Tech Consultant (freelance)",
     summary:
       "A full-stack sales operations platform I designed, built, and ship end-to-end as the only engineer — plus the infrastructure migrations, security hardening, and automation underneath it.",
     role:
@@ -71,8 +71,8 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "kodillm",
     title: "KodiLLM",
-    kicker: "Desktop AI Life Co-Pilot",
-    outcome: "A mascot-fronted Windows app that runs coding tasks through an agentic backend and reports back.",
+    kicker: "Desktop AI Agent Co-Pilot",
+    outcome: "A Windows app that runs AI coding agents against local repos — safely, one task at a time — and reports back.",
     tech: ["Electron", "TypeScript", "React", "electron-vite", "Claude Code SDK", "Playwright"],
     timeframe: "Personal project · 2026",
     summary:
@@ -81,7 +81,7 @@ export const caseStudies: CaseStudy[] = [
     problem:
       "Running an agentic coding backend across many repos tends to scatter logs, settings, and run history across terminals. Long runs are easy to lose track of, and reporting back to a team is its own manual chore.",
     decision:
-      "I split the system into a provider-agnostic model-routing service for conversational calls (OpenRouter, local Ollama, Claude CLI) kept deliberately separate from agentic coding runs, which always spawn the Claude CLI as a subprocess and stream color-coded logs back to the UI. The automation framework itself is dry-run-on-by-default and built on an AbortController-cancellable Routine interface, so a Playwright-driven job-application walker and a cross-platform OS-input routine share one typed, cancellable shape instead of bespoke scripts.",
+      "I split the system into a provider-agnostic model-routing service for conversational calls (OpenRouter, local Ollama, Claude CLI) kept deliberately separate from agentic coding runs, which always spawn the Claude CLI as a subprocess and stream color-coded logs back to the UI. The automation framework itself is dry-run-on-by-default and built on an AbortController-cancellable Routine interface, so every automation shares one typed, cancellable shape instead of bespoke scripts.",
     result: [
       "Electron + TypeScript + React shell with system-tray integration and auto-launch on login.",
       "Persisted run history and structured, color-coded logs per repo, with Windows toast notifications.",
@@ -191,5 +191,5 @@ export const education = {
   location: "Bandar Sunway, Selangor, Malaysia",
   degree: "Bachelor of Software Engineering (Honours)",
   dates: "2022 – Nov 2026",
-  detail: "CGPA 3.58 / 4.0 — Data Structures & Algorithms, OOD, Databases, Computer Networks, Data Science.",
+  detail: "QS World University Ranking #31 · CGPA 3.58 / 4.0 — Data Structures & Algorithms, OOD, Databases, Computer Networks, Data Science.",
 };
